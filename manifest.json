@@ -1,0 +1,19 @@
+{
+  "name": "MAGI SYSTEM 01",
+  "short_name": "MAGI-01",
+  "description": "3중 AI 합의 의사결정 터미널 (BYOK)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
