@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <filter id="glow-mint" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-orange" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="#050505"/>
+  <rect x="28" y="28" width="456" height="456" rx="48" fill="none" stroke="#ff5522" stroke-width="6" filter="url(#glow-orange)"/>
+  <polygon points="156,104 356,104 356,196 300,248 212,248 156,196" fill="#081a14" stroke="#52ffb8" stroke-width="10" stroke-linejoin="round" filter="url(#glow-mint)"/>
+  <polygon points="216,256 296,256 320,284 296,312 216,312 192,284" fill="#0a0a0a" stroke="#52ffb8" stroke-width="8" stroke-linejoin="round" filter="url(#glow-mint)"/>
+  <polygon points="96,288 184,288 244,344 244,412 96,412" fill="#1f0906" stroke="#ff3b1f" stroke-width="10" stroke-linejoin="round" filter="url(#glow-orange)"/>
+  <polygon points="416,288 328,288 268,344 268,412 416,412" fill="#081a14" stroke="#52ffb8" stroke-width="10" stroke-linejoin="round" filter="url(#glow-mint)"/>
+  <text x="256" y="182" text-anchor="middle" font-family="monospace" font-weight="700" font-size="38" fill="#52ffb8" filter="url(#glow-mint)">B-2</text>
+  <text x="256" y="294" text-anchor="middle" font-family="monospace" font-weight="700" font-size="28" fill="#ffffff">MAGI</text>
+  <text x="166" y="376" text-anchor="middle" font-family="monospace" font-weight="700" font-size="36" fill="#ff4d2e" filter="url(#glow-orange)">C-3</text>
+  <text x="346" y="376" text-anchor="middle" font-family="monospace" font-weight="700" font-size="36" fill="#52ffb8" filter="url(#glow-mint)">M-1</text>
+</svg>
