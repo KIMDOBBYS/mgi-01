@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAGI-01" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>MAGI SYSTEM 01</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #0a0d0c;
+      --mint: #52ffb8;
+      --mint-dim: rgba(82, 255, 184, 0.22);
+      --mint-fill: rgba(8, 36, 26, 0.72);
+      --orange: #ff5522;
+      --red: #ff3322;
+      --red-fill: rgba(48, 10, 8, 0.78);
+      --amber: #ffb020;
+      --text: #e6fff4;
+      --muted: #7aa393;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --serif: "Noto Serif KR", "Batang", "AppleMyungjo", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.24) 3px,
+        rgba(0, 0, 0, 0.24) 4px
+      );
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 91;
+      background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .header-box {
+      border: 2px solid var(--orange);
+      border-radius: 6px;
+      padding: 8px 10px;
+      box-shadow: 0 0 12px rgba(255, 85, 34, 0.5), inset 0 0 8px rgba(255, 85, 34, 0.22);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-sub {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #ff9c66;
+      text-shadow: 0 0 6px rgba(255, 110, 50, 0.65);
+    }
+
+    .header-main {
+      margin-top: 2px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      text-shadow: 0 0 10px rgba(255, 85, 34, 0.8);
+    }
+
+    .util-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .util-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      background: #0d0d0d;
+      color: var(--mint);
+      border: 1px solid var(--mint);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(82, 255, 184, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-mini.warn {
+      color: var(--orange);
+      border-color: var(--orange);
+      box-shadow: 0 0 6px rgba(255, 85, 34, 0.35);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 6px var(--red);
+    }
+
+    .status-dot.ready {
+      background: var(--mint);
+      box-shadow: 0 0 6px var(--mint);
+    }
+
+    .motion-banner {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    .bracket {
+      width: 10px;
+      border: 2px solid var(--orange);
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(255, 85, 34, 0.65);
+      flex-shrink: 0;
+    }
+
+    .motion-text-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .motion-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #ff9c66;
+    }
+
+    .motion-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--orange);
+      text-shadow: 0 0 10px rgba(255, 85, 34, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 10px;
+      line-height: 1.45;
+      color: #ff8c4c;
+      text-shadow: 0 0 6px rgba(255, 90, 35, 0.55);
+      border-top: 1px solid rgba(255, 85, 34, 0.25);
+      border-bottom: 1px solid rgba(255, 85, 34, 0.25);
+      padding: 6px 2px;
+    }
+
+    .telemetry-col:last-child {
+      text-align: right;
+    }
+
+    .magi-svg-wrap {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+    }
+
+    .magi-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .magi-node {
+      cursor: pointer;
+    }
+
+    .node-poly {
+      fill: var(--mint-fill);
+      stroke: var(--mint);
+      stroke-width: 4;
+      stroke-linejoin: round;
+      transition: stroke 0.2s ease, fill 0.2s ease;
+    }
+
+    .node-box {
+      fill: rgba(0, 0, 0, 0.45);
+      stroke: var(--mint);
+      stroke-width: 2.5;
+      transition: stroke 0.2s ease;
+    }
+
+    .node-name {
+      fill: var(--mint);
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+    }
+
+    .node-verdict {
+      fill: var(--mint);
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 30px;
+      letter-spacing: 0.08em;
+    }
+
+    .magi-node[data-state="approve"] .node-poly {
+      fill: var(--mint-fill);
+      stroke: var(--mint);
+    }
+
+    .magi-node[data-state="reject"] .node-poly {
+      fill: var(--red-fill);
+      stroke: var(--red);
+    }
+
+    .magi-node[data-state="reject"] .node-box {
+      stroke: var(--red);
+    }
+
+    .magi-node[data-state="reject"] .node-name,
+    .magi-node[data-state="reject"] .node-verdict {
+      fill: var(--red);
+    }
+
+    .magi-node[data-state="thinking"] .node-poly,
+    .magi-node[data-state="thinking"] .node-box {
+      stroke: var(--amber);
+      animation: pulse-stroke 0.8s infinite alternate;
+    }
+
+    .magi-node[data-state="thinking"] .node-name,
+    .magi-node[data-state="thinking"] .node-verdict {
+      fill: var(--amber);
+    }
+
+    .magi-node[data-state="error"] .node-poly,
+    .magi-node[data-state="error"] .node-box {
+      stroke: var(--orange);
+      stroke-dasharray: 6 4;
+    }
+
+    .magi-node[data-state="error"] .node-name,
+    .magi-node[data-state="error"] .node-verdict {
+      fill: var(--orange);
+    }
+
+    @keyframes pulse-stroke {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    .verdict-bar {
+      border: 1px solid var(--mint);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: rgba(8, 24, 18, 0.72);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .verdict-bar[data-result="reject"] {
+      border-color: var(--red);
+      background: rgba(42, 8, 6, 0.78);
+    }
+
+    .verdict-bar[data-result="thinking"],
+    .verdict-bar[data-result="error"] {
+      border-color: var(--amber);
+      background: rgba(36, 24, 6, 0.72);
+    }
+
+    .verdict-main {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--mint);
+      text-shadow: 0 0 8px rgba(82, 255, 184, 0.6);
+    }
+
+    .verdict-bar[data-result="reject"] .verdict-main {
+      color: var(--red);
+      text-shadow: 0 0 8px rgba(255, 51, 34, 0.7);
+    }
+
+    .verdict-bar[data-result="thinking"] .verdict-main,
+    .verdict-bar[data-result="error"] .verdict-main {
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 176, 32, 0.6);
+    }
+
+    .verdict-score {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .control-panel {
+      border: 1px solid rgba(82, 255, 184, 0.45);
+      border-radius: 6px;
+      padding: 12px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      background: #030504;
+      color: var(--text);
+      border: 1px solid rgba(82, 255, 184, 0.5);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 16px;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    .input-textarea:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 10px rgba(82, 255, 184, 0.3);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      background: #0d1411;
+      color: var(--muted);
+      border: 1px solid rgba(82, 255, 184, 0.25);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: rgba(82, 255, 184, 0.14);
+      color: var(--mint);
+      border: 1.5px solid var(--mint);
+      border-radius: 4px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(82, 255, 184, 0.28);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: rgba(255, 51, 34, 0.14);
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .unit-card {
+      border: 1px solid rgba(82, 255, 184, 0.35);
+      border-radius: 6px;
+      padding: 11px 12px;
+      background: #080b0a;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .unit-card.highlighted {
+      box-shadow: 0 0 14px rgba(82, 255, 184, 0.55);
+      border-color: var(--mint);
+    }
+
+    .unit-card[data-state="reject"] {
+      border-color: rgba(255, 51, 34, 0.65);
+    }
+
+    .unit-card[data-state="error"] {
+      border-color: var(--orange);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--mint);
+    }
+
+    .unit-card[data-state="reject"] .card-title {
+      color: var(--red);
+    }
+
+    .card-role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .card-badge {
+      font-family: var(--serif);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--mint);
+      color: var(--mint);
+    }
+
+    .unit-card[data-state="reject"] .card-badge {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .unit-card[data-state="error"] .card-badge,
+    .unit-card[data-state="thinking"] .card-badge {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .card-summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .card-reason {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #b5d6c7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .archive-panel {
+      border: 1px solid rgba(255, 85, 34, 0.35);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #080706;
+    }
+
+    .archive-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: #ff9c66;
+      letter-spacing: 0.08em;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .archive-item {
+      width: 100%;
+      text-align: left;
+      background: #100c0a;
+      border: 1px solid rgba(255, 85, 34, 0.22);
+      border-radius: 4px;
+      padding: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .archive-motion {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .archive-tag {
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .archive-tag.approve { color: var(--mint); }
+    .archive-tag.reject { color: var(--red); }
+    .archive-tag.error { color: var(--amber); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(3, 5, 4, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #070a09;
+      border: 2px solid var(--orange);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 0 24px rgba(255, 85, 34, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: 0.08em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: #ff9c66;
+      letter-spacing: 0.06em;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      background: #030504;
+      color: var(--text);
+      border: 1px solid rgba(82, 255, 184, 0.5);
+      border-radius: 4px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(82, 255, 184, 0.35);
+      background: rgba(8, 24, 18, 0.6);
+      color: var(--mint);
+      word-break: break-word;
+    }
+
+    .status-msg.err {
+      border-color: var(--red);
+      background: rgba(48, 10, 8, 0.7);
+      color: #ff8c80;
+    }
+
+    .status-msg:empty {
+      display: none;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255, 85, 34, 0.25);
+      margin: 2px 0;
+    }
+
+    .confirm-box {
+      border: 1px solid var(--red);
+      border-radius: 4px;
+      padding: 10px;
+      background: rgba(48, 10, 8, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: #ffb3aa;
+    }
+
+    .confirm-box[hidden] {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="top-bar">
+      <div class="header-box">
+        <div class="header-sub">DIRECT LINK CONNECTION: MAGI 01</div>
+        <div class="header-main">ACCESS MODE: SUPERUSER</div>
+      </div>
+      <div class="util-actions">
+        <div class="util-row">
+          <button type="button" class="btn-mini" id="sfxBtn">SFX: ON</button>
+          <button type="button" class="btn-mini" id="lockBtn" hidden>LOCK</button>
+        </div>
+        <button type="button" class="btn-mini warn" id="configBtn">
+          <span class="status-dot" id="keyDot"></span>
+          <span id="configBtnLabel">API KEY</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="motion-banner">
+      <div class="bracket"></div>
+      <div class="motion-text-wrap">
+        <div class="motion-label">RESULT OF THE DELIBERATION</div>
+        <div class="motion-value" id="motionDisplay">MOTION: STANDBY</div>
+      </div>
+      <div class="bracket"></div>
+    </section>
+
+    <section class="stage-grid">
+      <div class="telemetry-strip">
+        <div class="telemetry-col">
+          <div>CODE : 258</div>
+          <div>FILE : MAGI.SYS</div>
+          <div>MODEL : <span id="telemetryModel">GEMINI</span></div>
+          <div>PRIORITY : AAA</div>
+        </div>
+        <div class="telemetry-col">
+          <div>Layer 3: ConsensusCtrl</div>
+          <div>Layer 2: BYOK-Link</div>
+          <div>Layer 1: Direct HTTPS</div>
+          <div>SEC : <span id="telemetrySec">PIN OFF</span></div>
+        </div>
+      </div>
+
+      <div class="magi-svg-wrap">
+        <svg class="magi-svg" viewBox="0 0 360 320" role="img" aria-label="MAGI 3중 합의 다이어그램">
+          <defs>
+            <filter id="glow-node" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <line x1="180" y1="144" x2="180" y2="152" stroke="#52ffb8" stroke-width="5" />
+          <line x1="128" y1="186" x2="114" y2="196" stroke="#52ffb8" stroke-width="5" />
+          <line x1="232" y1="186" x2="246" y2="196" stroke="#52ffb8" stroke-width="5" />
+          <line x1="172" y1="268" x2="188" y2="268" stroke="#52ffb8" stroke-width="5" />
+
+          <g class="magi-node" id="node-balthasar" data-unit="balthasar" data-state="idle" filter="url(#glow-node)">
+            <polygon class="node-poly" points="85,10 275,10 275,92 218,144 142,144 85,92" />
+            <text class="node-name" x="180" y="38" text-anchor="middle">BALTHASAR·2</text>
+            <rect class="node-box" x="132" y="52" width="96" height="48" rx="6" />
+            <text class="node-verdict" id="verdict-balthasar" x="180" y="87" text-anchor="middle">待機</text>
+          </g>
+
+          <g filter="url(#glow-node)">
+            <polygon points="146,152 214,152 236,174 214,196 146,196 124,174" fill="#07120e" stroke="#52ffb8" stroke-width="3.5" stroke-linejoin="round" />
+            <text x="180" y="181" text-anchor="middle" fill="#e6fff4" font-family="monospace" font-weight="900" font-size="18" letter-spacing="2">MAGI</text>
+          </g>
+
+          <g class="magi-node" id="node-casper" data-unit="casper" data-state="idle" filter="url(#glow-node)">
+            <polygon class="node-poly" points="16,178 114,178 172,232 172,308 16,308" />
+            <rect class="node-box" x="34" y="200" width="90" height="48" rx="6" />
+            <text class="node-verdict" id="verdict-casper" x="79" y="235" text-anchor="middle">待機</text>
+            <text class="node-name" x="94" y="290" text-anchor="middle">CASPER·3</text>
+          </g>
+
+          <g class="magi-node" id="node-melchior" data-unit="melchior" data-state="idle" filter="url(#glow-node)">
+            <polygon class="node-poly" points="344,178 246,178 188,232 188,308 344,308" />
+            <rect class="node-box" x="236" y="200" width="90" height="48" rx="6" />
+            <text class="node-verdict" id="verdict-melchior" x="281" y="235" text-anchor="middle">待機</text>
+            <text class="node-name" x="266" y="290" text-anchor="middle">MELCHIOR·1</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="verdict-bar" id="verdictBar" data-result="idle">
+      <div class="verdict-main" id="verdictMain">待機中 · STANDBY</div>
+      <div class="verdict-score" id="verdictScore">0 / 3</div>
+    </section>
+
+    <section class="control-panel">
+      <textarea
+        id="motionInput"
+        class="input-textarea"
+        placeholder="심의할 안건을 입력하세요 (예: 지금 이 중고 부품 구매를 승인할까?)"
+      ></textarea>
+      <div class="preset-row" id="presetRow">
+        <button type="button" class="preset-chip" data-preset="지금 중고 장비 구매를 진행해도 될까?">중고 구매 심의</button>
+        <button type="button" class="preset-chip" data-preset="오늘 밤 무리해서 작업을 끝낼까, 아니면 자고 내일 할까?">작업 강행 vs 휴식</button>
+        <button type="button" class="preset-chip" data-preset="새로운 1인 프로젝트 아이디어를 이번 달에 바로 시작할까?">신규 프로젝트 착수</button>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="deliberateBtn">DELIBERATE · 심의 개시</button>
+        <button type="button" class="btn-danger" id="abortBtn" hidden>ABORT</button>
+      </div>
+      <div class="status-msg" id="mainError"></div>
+    </section>
+
+    <section class="cards-grid">
+      <article class="unit-card" id="card-balthasar" data-state="idle">
+        <div class="card-head">
+          <div><span class="card-title">BALTHASAR·2</span><span class="card-role">안정·리스크</span></div>
+          <span class="card-badge" id="badge-balthasar">待機</span>
+        </div>
+        <div class="card-summary" id="summary-balthasar">대기 중</div>
+        <div class="card-reason" id="reason-balthasar">안건이 입력되면 장기적 안정성과 리스크 관점에서 심의합니다.</div>
+      </article>
+
+      <article class="unit-card" id="card-casper" data-state="idle">
+        <div class="card-head">
+          <div><span class="card-title">CASPER·3</span><span class="card-role">직관·동기</span></div>
+          <span class="card-badge" id="badge-casper">待機</span>
+        </div>
+        <div class="card-summary" id="summary-casper">대기 중</div>
+        <div class="card-reason" id="reason-casper">안건이 입력되면 감정, 추진력, 인간적 직관 관점에서 심의합니다.</div>
+      </article>
+
+      <article class="unit-card" id="card-melchior" data-state="idle">
+        <div class="card-head">
+          <div><span class="card-title">MELCHIOR·1</span><span class="card-role">논리·효율</span></div>
+          <span class="card-badge" id="badge-melchior">待機</span>
+        </div>
+        <div class="card-summary" id="summary-melchior">대기 중</div>
+        <div class="card-reason" id="reason-melchior">안건이 입력되면 비용 대비 효용과 객관적 논리 관점에서 심의합니다.</div>
+      </article>
+    </section>
+
+    <section class="archive-panel">
+      <div class="archive-head">
+        <span>DELIBERATION ARCHIVE (LOCAL)</span>
+        <button type="button" class="btn-mini warn" id="clearArchiveBtn">CLEAR LOG</button>
+      </div>
+      <div class="archive-list" id="archiveList"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="configModal" hidden>
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>SYSTEM CONFIG · BYOK</span>
+        <button type="button" class="btn-mini" id="closeConfigBtn">CLOSE</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="apiKeyInput">GEMINI API KEY (DEVICE LOCAL ONLY)</label>
+        <input id="apiKeyInput" class="field-input" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." />
+        <div class="field-hint">키는 이 스마트폰의 브라우저 저장소에만 보관되며 외부 서버로 업로드되지 않습니다.</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="modelSelect">GEMINI MODEL</label>
+        <select id="modelSelect" class="field-select">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (권장·빠름)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (초경량)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (고정밀)</option>
+          <option value="custom">직접 입력</option>
+        </select>
+        <input id="customModelInput" class="field-input" type="text" placeholder="모델 ID 입력 (예: gemini-2.5-flash)" hidden />
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="saveConfigBtn">SAVE CONFIG</button>
+        <button type="button" class="btn-mini" id="testLinkBtn">TEST LINK</button>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="field-group">
+        <label class="field-label" for="pinInput">SUPERUSER PIN (선택 · 4~6자리 숫자)</label>
+        <input id="pinInput" class="field-input" type="password" inputmode="numeric" maxlength="6" placeholder="잠금 설정/변경 시 숫자 4~6자리 입력" />
+        <div class="field-hint" id="pinHint">SHA-256 해시로만 저장됩니다. HTTPS 환경에서만 활성화됩니다.</div>
+        <div class="action-row">
+          <button type="button" class="btn-mini" id="setPinBtn">SET / UPDATE PIN</button>
+          <button type="button" class="btn-mini warn" id="removePinBtn">REMOVE PIN</button>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="field-group">
+        <button type="button" class="btn-danger" id="requestPurgeBtn">PURGE ALL LOCAL DATA</button>
+        <div class="confirm-box" id="purgeConfirmBox" hidden>
+          <div>저장된 API 키, PIN 해시, 심의 로그를 모두 영구 삭제합니다. 계속할까요?</div>
+          <div class="action-row">
+            <button type="button" class="btn-danger" id="confirmPurgeBtn">CONFIRM PURGE</button>
+            <button type="button" class="btn-mini" id="cancelPurgeBtn">CANCEL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-msg" id="configStatus"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="lockOverlay" hidden>
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>MAGI TERMINAL LOCKED</span>
+        <span>SEC-AAA</span>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="unlockPinInput">ENTER SUPERUSER PIN</label>
+        <input id="unlockPinInput" class="field-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 입력" />
+      </div>
+      <button type="button" class="btn-primary" id="unlockBtn">AUTHENTICATE</button>
+      <div class="status-msg" id="lockStatus"></div>
+      <hr class="divider" />
+      <button type="button" class="btn-mini warn" id="forgotPinBtn">PIN 분실 시 기기 데이터 초기화 (PURGE)</button>
+      <div class="confirm-box" id="lockPurgeBox" hidden>
+        <div>PIN을 우회할 수 없으므로 API 키와 로그를 함께 삭제하고 초기화합니다.</div>
+        <div class="action-row">
+          <button type="button" class="btn-danger" id="confirmLockPurgeBtn">PURGE &amp; RESET</button>
+          <button type="button" class="btn-mini" id="cancelLockPurgeBtn">CANCEL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEYS = {
+        apiKey: "magi_v1_api_key",
+        model: "magi_v1_model",
+        pinRecord: "magi_v1_pin_record",
+        archive: "magi_v1_archive",
+        sfx: "magi_v1_sfx"
+      };
+
+      const DEFAULT_MODEL = "gemini-2.5-flash";
+      const MAX_ARCHIVE_ITEMS = 20;
+
+      const UNITS = [
+        {
+          id: "balthasar",
+          code: "BALTHASAR·2",
+          temperature: 0.35,
+          systemPrompt:
+            "당신은 MAGI 시스템의 BALTHASAR·2(어머니/안정·리스크 관리 인격)다. " +
+            "제시된 안건을 장기적 안전성, 실패 비용, 건강·재정·인간관계의 보호 관점에서 엄격히 평가하라. " +
+            "반드시 JSON 형식으로 vote(APPROVE 또는 REJECT), summary(한국어 15자 이내 핵심 한 줄), reason(한국어 2~3문장의 구체적 근거)을 출력하라."
+        },
+        {
+          id: "casper",
+          code: "CASPER·3",
+          temperature: 0.75,
+          systemPrompt:
+            "당신은 MAGI 시스템의 CASPER·3(여성/직관·욕망·인간미 인격)다. " +
+            "제시된 안건을 실행했을 때의 만족감, 동기부여, 타이밍의 직관, 후회 가능성 관점에서 솔직하게 평가하라. " +
+            "반드시 JSON 형식으로 vote(APPROVE 또는 REJECT), summary(한국어 15자 이내 핵심 한 줄), reason(한국어 2~3문장의 구체적 근거)을 출력하라."
+        },
+        {
+          id: "melchior",
+          code: "MELCHIOR·1",
+          temperature: 0.2,
+          systemPrompt:
+            "당신은 MAGI 시스템의 MELCHIOR·1(과학자/논리·효율 인격)다. " +
+            "제시된 안건을 비용 대비 효용, 시간 효율, 객관적 합리성과 기회비용 관점에서 냉철하게 분석하라. " +
+            "반드시 JSON 형식으로 vote(APPROVE 또는 REJECT), summary(한국어 15자 이내 핵심 한 줄), reason(한국어 2~3문장의 구체적 근거)을 출력하라."
+        }
+      ];
+
+      const Storage = {
+        getApiKey: () => localStorage.getItem(STORAGE_KEYS.apiKey) || "",
+        setApiKey: (key) => localStorage.setItem(STORAGE_KEYS.apiKey, key),
+        getModel: () => localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL,
+        setModel: (model) => localStorage.setItem(STORAGE_KEYS.model, model),
+        getSfxEnabled: () => localStorage.getItem(STORAGE_KEYS.sfx) !== "off",
+        setSfxEnabled: (enabled) => localStorage.setItem(STORAGE_KEYS.sfx, enabled ? "on" : "off"),
+        getPinRecord: () => {
+          const raw = localStorage.getItem(STORAGE_KEYS.pinRecord);
+          if (!raw) return null;
+          try {
+            const parsed = JSON.parse(raw);
+            return parsed && parsed.salt && parsed.hash ? parsed : null;
+          } catch {
+            return null;
+          }
+        },
+        setPinRecord: (record) => localStorage.setItem(STORAGE_KEYS.pinRecord, JSON.stringify(record)),
+        removePinRecord: () => localStorage.removeItem(STORAGE_KEYS.pinRecord),
+        getArchive: () => {
+          const raw = localStorage.getItem(STORAGE_KEYS.archive);
+          if (!raw) return [];
+          try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        },
+        saveArchiveEntry: (entry) => {
+          const next = [entry, ...Storage.getArchive()].slice(0, MAX_ARCHIVE_ITEMS);
+          localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify(next));
+          return next;
+        },
+        clearArchive: () => localStorage.removeItem(STORAGE_KEYS.archive),
+        purgeAll: () => {
+          Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+        }
+      };
+
+      const PinCrypto = {
+        isAvailable: () => Boolean(window.isSecureContext && window.crypto && window.crypto.subtle),
+        toHex: (buffer) =>
+          Array.from(new Uint8Array(buffer))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join(""),
+        hashWithSalt: async (pin, saltHex) => {
+          const encoded = new TextEncoder().encode(`${saltHex}:${pin}`);
+          const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+          return PinCrypto.toHex(digest);
+        },
+        createRecord: async (pin) => {
+          const saltBytes = new Uint8Array(16);
+          window.crypto.getRandomValues(saltBytes);
+          const saltHex = PinCrypto.toHex(saltBytes);
+          const hashHex = await PinCrypto.hashWithSalt(pin, saltHex);
+          return { salt: saltHex, hash: hashHex };
+        },
+        verify: async (pin, record) => {
+          const candidate = await PinCrypto.hashWithSalt(pin, record.salt);
+          return candidate === record.hash;
+        }
+      };
+
+      const AudioEngine = (() => {
+        let ctx = null;
+
+        function getContext() {
+          if (!Storage.getSfxEnabled()) return null;
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          if (!ctx) ctx = new AudioCtor();
+          if (ctx.state === "suspended") ctx.resume();
+          return ctx;
+        }
+
+        function scheduleTone(freq, startOffset, duration, type, gainPeak) {
+          const audioCtx = getContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + startOffset;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        return {
+          start: () => {
+            scheduleTone(660, 0, 0.06, "square", 0.05);
+            scheduleTone(880, 0.07, 0.08, "square", 0.05);
+          },
+          approve: () => {
+            scheduleTone(523.25, 0, 0.09, "triangle", 0.08);
+            scheduleTone(783.99, 0.1, 0.14, "triangle", 0.08);
+          },
+          reject: () => {
+            scheduleTone(220, 0, 0.14, "sawtooth", 0.07);
+            scheduleTone(165, 0.15, 0.2, "sawtooth", 0.07);
+          },
+          click: () => scheduleTone(980, 0, 0.03, "square", 0.035)
+        };
+      })();
+
+      const MagiApi = {
+        endpointFor: (model) =>
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+
+        deliberateUnit: async (unit, motion, apiKey, model, signal) => {
+          const response = await fetch(MagiApi.endpointFor(model), {
+            method: "POST",
+            signal,
+            headers: {
+              "Content-Type": "application/json",
+              // URL 쿼리 파라미터 대신 헤더로 전송해 브라우저 히스토리·프록시 로그 노출을 방지
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: unit.systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: `심의 안건: ${motion}` }] }],
+              generationConfig: {
+                temperature: unit.temperature,
+                responseMimeType: "application/json",
+                responseSchema: {
+                  type: "OBJECT",
+                  properties: {
+                    vote: { type: "STRING", enum: ["APPROVE", "REJECT"] },
+                    summary: { type: "STRING" },
+                    reason: { type: "STRING" }
+                  },
+                  required: ["vote", "summary", "reason"]
+                }
+              }
+            })
+          });
+
+          const payload = await response.json().catch(() => null);
+          if (!response.ok) {
+            const detail = payload?.error?.message || `HTTP ${response.status}`;
+            throw new Error(detail);
+          }
+
+          const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error("모델 응답 본문이 비어 있습니다.");
+          }
+
+          const parsed = JSON.parse(rawText);
+          if (
+            (parsed.vote !== "APPROVE" && parsed.vote !== "REJECT") ||
+            typeof parsed.summary !== "string" ||
+            typeof parsed.reason !== "string"
+          ) {
+            throw new Error("응답 JSON 스키마가 규격과 일치하지 않습니다.");
+          }
+
+          return {
+            unitId: unit.id,
+            vote: parsed.vote,
+            summary: parsed.summary.trim(),
+            reason: parsed.reason.trim()
+          };
+        },
+
+        testConnection: async (apiKey, model) => {
+          const response = await fetch(MagiApi.endpointFor(model), {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: "PING" }] }],
+              generationConfig: { maxOutputTokens: 8 }
+            })
+          });
+
+          if (!response.ok) {
+            const payload = await response.json().catch(() => null);
+            throw new Error(payload?.error?.message || `HTTP ${response.status}`);
+          }
+        }
+      };
+
+      const els = {
+        sfxBtn: document.getElementById("sfxBtn"),
+        lockBtn: document.getElementById("lockBtn"),
+        configBtn: document.getElementById("configBtn"),
+        keyDot: document.getElementById("keyDot"),
+        configBtnLabel: document.getElementById("configBtnLabel"),
+        motionDisplay: document.getElementById("motionDisplay"),
+        telemetryModel: document.getElementById("telemetryModel"),
+        telemetrySec: document.getElementById("telemetrySec"),
+        verdictBar: document.getElementById("verdictBar"),
+        verdictMain: document.getElementById("verdictMain"),
+        verdictScore: document.getElementById("verdictScore"),
+        motionInput: document.getElementById("motionInput"),
+        deliberateBtn: document.getElementById("deliberateBtn"),
+        abortBtn: document.getElementById("abortBtn"),
+        mainError: document.getElementById("mainError"),
+        archiveList: document.getElementById("archiveList"),
+        clearArchiveBtn: document.getElementById("clearArchiveBtn"),
+        configModal: document.getElementById("configModal"),
+        closeConfigBtn: document.getElementById("closeConfigBtn"),
+        apiKeyInput: document.getElementById("apiKeyInput"),
+        modelSelect: document.getElementById("modelSelect"),
+        customModelInput: document.getElementById("customModelInput"),
+        saveConfigBtn: document.getElementById("saveConfigBtn"),
+        testLinkBtn: document.getElementById("testLinkBtn"),
+        pinInput: document.getElementById("pinInput"),
+        pinHint: document.getElementById("pinHint"),
+        setPinBtn: document.getElementById("setPinBtn"),
+        removePinBtn: document.getElementById("removePinBtn"),
+        requestPurgeBtn: document.getElementById("requestPurgeBtn"),
+        purgeConfirmBox: document.getElementById("purgeConfirmBox"),
+        confirmPurgeBtn: document.getElementById("confirmPurgeBtn"),
+        cancelPurgeBtn: document.getElementById("cancelPurgeBtn"),
+        configStatus: document.getElementById("configStatus"),
+        lockOverlay: document.getElementById("lockOverlay"),
+        unlockPinInput: document.getElementById("unlockPinInput"),
+        unlockBtn: document.getElementById("unlockBtn"),
+        lockStatus: document.getElementById("lockStatus"),
+        forgotPinBtn: document.getElementById("forgotPinBtn"),
+        lockPurgeBox: document.getElementById("lockPurgeBox"),
+        confirmLockPurgeBtn: document.getElementById("confirmLockPurgeBtn"),
+        cancelLockPurgeBtn: document.getElementById("cancelLockPurgeBtn")
+      };
+
+      let activeAbortController = null;
+
+      function setStatus(element, message, isError) {
+        element.textContent = message;
+        element.classList.toggle("err", Boolean(isError));
+      }
+
+      function syncHeaderState() {
+        const hasKey = Boolean(Storage.getApiKey());
+        const hasPin = Boolean(Storage.getPinRecord());
+        const model = Storage.getModel();
+
+        els.keyDot.classList.toggle("ready", hasKey);
+        els.configBtnLabel.textContent = hasKey ? "CONFIG" : "SET KEY";
+        els.lockBtn.hidden = !hasPin;
+        els.sfxBtn.textContent = Storage.getSfxEnabled() ? "SFX: ON" : "SFX: OFF";
+        els.telemetryModel.textContent = model.toUpperCase();
+        els.telemetrySec.textContent = hasPin ? "PIN SHA-256" : "PIN OFF";
+      }
+
+      function setUnitView(unitId, state, kanji, summary, reason) {
+        const node = document.getElementById(`node-${unitId}`);
+        const verdictText = document.getElementById(`verdict-${unitId}`);
+        const card = document.getElementById(`card-${unitId}`);
+        const badge = document.getElementById(`badge-${unitId}`);
+        const summaryEl = document.getElementById(`summary-${unitId}`);
+        const reasonEl = document.getElementById(`reason-${unitId}`);
+
+        node.dataset.state = state;
+        verdictText.textContent = kanji;
+        card.dataset.state = state;
+        badge.textContent = kanji;
+        summaryEl.textContent = summary;
+        reasonEl.textContent = reason;
+      }
+
+      function setOverallVerdict(resultState, label, scoreText) {
+        els.verdictBar.dataset.result = resultState;
+        els.verdictMain.textContent = label;
+        els.verdictScore.textContent = scoreText;
+      }
+
+      function renderArchive() {
+        const items = Storage.getArchive();
+        els.archiveList.replaceChildren();
+
+        if (items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "field-hint";
+          empty.textContent = "저장된 심의 기록이 없습니다.";
+          els.archiveList.appendChild(empty);
+          return;
+        }
+
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "archive-item";
+
+          const motionSpan = document.createElement("span");
+          motionSpan.className = "archive-motion";
+          motionSpan.textContent = `[${item.time}] ${item.motion}`;
+
+          const tagSpan = document.createElement("span");
+          tagSpan.className = `archive-tag ${item.outcome}`;
+          tagSpan.textContent = item.outcome === "approve" ? "可決" : item.outcome === "reject" ? "否決" : "異常";
+
+          btn.append(motionSpan, tagSpan);
+          btn.addEventListener("click", () => loadArchiveEntry(item));
+          els.archiveList.appendChild(btn);
+        });
+      }
+
+      function loadArchiveEntry(entry) {
+        AudioEngine.click();
+        els.motionDisplay.textContent = `MOTION: ${entry.motion}`;
+        els.motionInput.value = entry.motion;
+
+        UNITS.forEach((unit) => {
+          const res = entry.units[unit.id];
+          if (!res || res.state === "error") {
+            setUnitView(unit.id, "error", "異常", "오류", res?.reason || "응답 없음");
+          } else {
+            const isApprove = res.vote === "APPROVE";
+            setUnitView(
+              unit.id,
+              isApprove ? "approve" : "reject",
+              isApprove ? "承認" : "否定",
+              res.summary,
+              res.reason
+            );
+          }
+        });
+
+        const label =
+          entry.outcome === "approve"
+            ? "可決 · APPROVED"
+            : entry.outcome === "reject"
+            ? "否決 · REJECTED"
+            : "異常 · INCOMPLETE";
+        setOverallVerdict(entry.outcome, label, entry.scoreText);
+      }
+
+      function resetAllViews() {
+        els.motionDisplay.textContent = "MOTION: STANDBY";
+        setOverallVerdict("idle", "待機中 · STANDBY", "0 / 3");
+        setStatus(els.mainError, "", false);
+        UNITS.forEach((unit) => {
+          setUnitView(unit.id, "idle", "待機", "대기 중", "안건 입력 후 심의를 개시하세요.");
+        });
+      }
+
+      function resolveSelectedModel() {
+        if (els.modelSelect.value === "custom") {
+          return els.customModelInput.value.trim();
+        }
+        return els.modelSelect.value;
+      }
+
+      function openConfigModal() {
+        AudioEngine.click();
+        const savedModel = Storage.getModel();
+        const presetOptions = Array.from(els.modelSelect.options).map((o) => o.value);
+
+        els.apiKeyInput.value = Storage.getApiKey();
+        if (presetOptions.includes(savedModel) && savedModel !== "custom") {
+          els.modelSelect.value = savedModel;
+          els.customModelInput.hidden = true;
+          els.customModelInput.value = "";
+        } else {
+          els.modelSelect.value = "custom";
+          els.customModelInput.hidden = false;
+          els.customModelInput.value = savedModel;
+        }
+
+        els.pinInput.value = "";
+        els.purgeConfirmBox.hidden = true;
+        setStatus(els.configStatus, "", false);
+
+        const cryptoReady = PinCrypto.isAvailable();
+        els.setPinBtn.disabled = !cryptoReady;
+        els.pinHint.textContent = cryptoReady
+          ? "SHA-256 솔트 해시로만 저장됩니다. (원문 PIN 미저장)"
+          : "현재 비HTTPS 환경이므로 PIN 암호화 설정이 차단되었습니다.";
+
+        els.configModal.hidden = false;
+      }
+
+      function openLockScreen() {
+        els.unlockPinInput.value = "";
+        els.lockPurgeBox.hidden = true;
+        setStatus(els.lockStatus, "", false);
+        els.lockOverlay.hidden = false;
+      }
+
+      async function runDeliberation() {
+        const motion = els.motionInput.value.trim();
+        if (!motion) {
+          setStatus(els.mainError, "심의할 안건을 먼저 입력하세요.", true);
+          return;
+        }
+
+        const apiKey = Storage.getApiKey();
+        if (!apiKey) {
+          setStatus(els.mainError, "API 키가 설정되지 않았습니다. 우측 상단 SET KEY에서 본인 키를 등록하세요.", true);
+          openConfigModal();
+          return;
+        }
+
+        const model = Storage.getModel();
+        setStatus(els.mainError, "", false);
+        AudioEngine.start();
+
+        activeAbortController = new AbortController();
+        els.deliberateBtn.disabled = true;
+        els.abortBtn.hidden = false;
+        els.motionDisplay.textContent = `MOTION: ${motion}`;
+        setOverallVerdict("thinking", "演算中 · DELIBERATING", "... / 3");
+
+        UNITS.forEach((unit) => {
+          setUnitView(unit.id, "thinking", "演算", "판단 중...", `${unit.code} 병렬 추론 요청 전송 중`);
+        });
+
+        // 3개 페르소나를 독립 병렬 호출해 일부 유닛 실패 시에도 나머지 결과를 보존
+        const settled = await Promise.allSettled(
+          UNITS.map((unit) =>
+            MagiApi.deliberateUnit(unit, motion, apiKey, model, activeAbortController.signal)
+          )
+        );
+
+        const wasAborted = activeAbortController.signal.aborted;
+        activeAbortController = null;
+        els.deliberateBtn.disabled = false;
+        els.abortBtn.hidden = true;
+
+        if (wasAborted) {
+          setOverallVerdict("error", "中断 · ABORTED", "0 / 3");
+          UNITS.forEach((unit) => {
+            setUnitView(unit.id, "idle", "待機", "사용자 중단", "심의가 수동 중단되었습니다.");
+          });
+          return;
+        }
+
+        let approveCount = 0;
+        let rejectCount = 0;
+        let errorCount = 0;
+        const unitRecords = {};
+        const errorMessages = [];
+
+        settled.forEach((outcome, index) => {
+          const unit = UNITS[index];
+          if (outcome.status === "fulfilled") {
+            const { vote, summary, reason } = outcome.value;
+            const isApprove = vote === "APPROVE";
+            if (isApprove) approveCount += 1;
+            else rejectCount += 1;
+
+            setUnitView(unit.id, isApprove ? "approve" : "reject", isApprove ? "承認" : "否定", summary, reason);
+            unitRecords[unit.id] = { state: isApprove ? "approve" : "reject", vote, summary, reason };
+          } else {
+            errorCount += 1;
+            const errMsg = outcome.reason?.message || "알 수 없는 오류";
+            errorMessages.push(`${unit.code}: ${errMsg}`);
+            setUnitView(unit.id, "error", "異常", "호출 오류", errMsg);
+            unitRecords[unit.id] = { state: "error", reason: errMsg };
+          }
+        });
+
+        let finalOutcome = "error";
+        let finalLabel = "異常 · INCOMPLETE";
+        if (approveCount >= 2) {
+          finalOutcome = "approve";
+          finalLabel = "可決 · APPROVED";
+          AudioEngine.approve();
+        } else if (rejectCount >= 2) {
+          finalOutcome = "reject";
+          finalLabel = "否決 · REJECTED";
+          AudioEngine.reject();
+        } else {
+          AudioEngine.reject();
+        }
+
+        const scoreText = `承認 ${approveCount} · 否定 ${rejectCount}${errorCount ? ` · 異常 ${errorCount}` : ""}`;
+        setOverallVerdict(finalOutcome, finalLabel, scoreText);
+
+        if (errorMessages.length > 0) {
+          setStatus(els.mainError, errorMessages.join(" / "), true);
+        }
+
+        const now = new Date();
+        const timeStr = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} ${String(
+          now.getHours()
+        ).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+        Storage.saveArchiveEntry({
+          time: timeStr,
+          motion,
+          outcome: finalOutcome,
+          scoreText,
+          units: unitRecords
+        });
+        renderArchive();
+      }
+
+      document.querySelectorAll(".magi-node").forEach((node) => {
+        node.addEventListener("click", () => {
+          AudioEngine.click();
+          const targetId = `card-${node.dataset.unit}`;
+          document.querySelectorAll(".unit-card").forEach((c) => c.classList.remove("highlighted"));
+          const targetCard = document.getElementById(targetId);
+          targetCard.classList.add("highlighted");
+          targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+
+      document.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          AudioEngine.click();
+          els.motionInput.value = chip.dataset.preset;
+          els.motionInput.focus();
+        });
+      });
+
+      els.deliberateBtn.addEventListener("click", runDeliberation);
+      els.abortBtn.addEventListener("click", () => {
+        if (activeAbortController) {
+          activeAbortController.abort();
+        }
+      });
+
+      els.sfxBtn.addEventListener("click", () => {
+        Storage.setSfxEnabled(!Storage.getSfxEnabled());
+        syncHeaderState();
+        AudioEngine.click();
+      });
+
+      els.lockBtn.addEventListener("click", () => {
+        AudioEngine.click();
+        openLockScreen();
+      });
+
+      els.configBtn.addEventListener("click", openConfigModal);
+      els.closeConfigBtn.addEventListener("click", () => {
+        els.configModal.hidden = true;
+      });
+
+      els.modelSelect.addEventListener("change", () => {
+        els.customModelInput.hidden = els.modelSelect.value !== "custom";
+      });
+
+      els.saveConfigBtn.addEventListener("click", () => {
+        const key = els.apiKeyInput.value.trim();
+        const model = resolveSelectedModel();
+        if (!key) {
+          setStatus(els.configStatus, "API 키를 입력하세요.", true);
+          return;
+        }
+        if (!model) {
+          setStatus(els.configStatus, "유효한 모델 ID를 입력하세요.", true);
+          return;
+        }
+        Storage.setApiKey(key);
+        Storage.setModel(model);
+        syncHeaderState();
+        AudioEngine.approve();
+        setStatus(els.configStatus, `저장 완료 (모델: ${model})`, false);
+      });
+
+      els.testLinkBtn.addEventListener("click", async () => {
+        const key = els.apiKeyInput.value.trim();
+        const model = resolveSelectedModel();
+        if (!key || !model) {
+          setStatus(els.configStatus, "테스트할 API 키와 모델을 먼저 입력하세요.", true);
+          return;
+        }
+        els.testLinkBtn.disabled = true;
+        setStatus(els.configStatus, "연결 테스트 중...", false);
+        try {
+          await MagiApi.testConnection(key, model);
+          AudioEngine.approve();
+          setStatus(els.configStatus, "LINK OK · API 키와 모델이 정상 응답했습니다.", false);
+        } catch (err) {
+          AudioEngine.reject();
+          setStatus(els.configStatus, `연결 실패: ${err.message}`, true);
+        } finally {
+          els.testLinkBtn.disabled = false;
+        }
+      });
+
+      els.setPinBtn.addEventListener("click", async () => {
+        if (!PinCrypto.isAvailable()) {
+          setStatus(els.configStatus, "HTTPS 환경에서만 PIN 설정이 가능합니다.", true);
+          return;
+        }
+        const pin = els.pinInput.value.trim();
+        if (!/^\d{4,6}$/.test(pin)) {
+          setStatus(els.configStatus, "PIN은 숫자 4~6자리로 입력하세요.", true);
+          return;
+        }
+        const record = await PinCrypto.createRecord(pin);
+        Storage.setPinRecord(record);
+        els.pinInput.value = "";
+        syncHeaderState();
+        AudioEngine.approve();
+        setStatus(els.configStatus, "SUPERUSER PIN이 SHA-256 해시로 설정되었습니다.", false);
+      });
+
+      els.removePinBtn.addEventListener("click", () => {
+        Storage.removePinRecord();
+        syncHeaderState();
+        setStatus(els.configStatus, "PIN 잠금이 해제되었습니다.", false);
+      });
+
+      els.requestPurgeBtn.addEventListener("click", () => {
+        els.purgeConfirmBox.hidden = false;
+      });
+
+      els.cancelPurgeBtn.addEventListener("click", () => {
+        els.purgeConfirmBox.hidden = true;
+      });
+
+      els.confirmPurgeBtn.addEventListener("click", () => {
+        Storage.purgeAll();
+        els.apiKeyInput.value = "";
+        els.pinInput.value = "";
+        els.purgeConfirmBox.hidden = true;
+        syncHeaderState();
+        renderArchive();
+        resetAllViews();
+        setStatus(els.configStatus, "모든 로컬 데이터(키·PIN·로그)가 삭제되었습니다.", false);
+      });
+
+      els.clearArchiveBtn.addEventListener("click", () => {
+        Storage.clearArchive();
+        renderArchive();
+        AudioEngine.click();
+      });
+
+      async function handleUnlock() {
+        const record = Storage.getPinRecord();
+        if (!record) {
+          els.lockOverlay.hidden = true;
+          return;
+        }
+        if (!PinCrypto.isAvailable()) {
+          setStatus(els.lockStatus, "HTTPS 환경에서만 PIN 검증이 가능합니다.", true);
+          return;
+        }
+        const pin = els.unlockPinInput.value.trim();
+        const valid = await PinCrypto.verify(pin, record);
+        if (valid) {
+          els.unlockPinInput.value = "";
+          els.lockOverlay.hidden = true;
+          AudioEngine.approve();
+        } else {
+          AudioEngine.reject();
+          els.unlockPinInput.value = "";
+          setStatus(els.lockStatus, "ACCESS DENIED · PIN이 일치하지 않습니다.", true);
+        }
+      }
+
+      els.unlockBtn.addEventListener("click", handleUnlock);
+      els.unlockPinInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") handleUnlock();
+      });
+
+      els.forgotPinBtn.addEventListener("click", () => {
+        els.lockPurgeBox.hidden = false;
+      });
+
+      els.cancelLockPurgeBtn.addEventListener("click", () => {
+        els.lockPurgeBox.hidden = true;
+      });
+
+      els.confirmLockPurgeBtn.addEventListener("click", () => {
+        Storage.purgeAll();
+        els.lockOverlay.hidden = true;
+        syncHeaderState();
+        renderArchive();
+        resetAllViews();
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch((err) => {
+            setStatus(els.mainError, `Service Worker 등록 실패: ${err.message}`, true);
+          });
+        });
+      }
+
+      syncHeaderState();
+      renderArchive();
+      if (Storage.getPinRecord()) {
+        openLockScreen();
+      }
+    })();
+  </script>
+</body>
+</html>
